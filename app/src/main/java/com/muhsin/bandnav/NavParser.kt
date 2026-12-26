@@ -83,13 +83,13 @@ object NavParser {
     private fun parseManeuver(text: String): String {
         val lower = text.lowercase(Locale.ROOT)
         return when {
-            lower.contains("u-turn") || lower.contains("putar balik") -> "↻"
-            lower.contains("roundabout") || lower.contains("bundaran") -> "⟲"
-            lower.contains("keep left") || lower.contains("tetap di kiri") -> "↖"
-            lower.contains("keep right") || lower.contains("tetap di kanan") -> "↗"
-            lower.contains("turn left") || lower.contains("belok kiri") -> "↰"
-            lower.contains("turn right") || lower.contains("belok kanan") -> "↱"
-            else -> "↑"
+            lower.contains("u-turn") || lower.contains("putar balik") -> "U-TURN"
+            lower.contains("roundabout") || lower.contains("bundaran") -> "BUNDAR"
+            lower.contains("keep left") || lower.contains("tetap di kiri") -> "<- KIRI"
+            lower.contains("keep right") || lower.contains("tetap di kanan") -> "-> KANAN"
+            lower.contains("turn left") || lower.contains("belok kiri") -> "<-"
+            lower.contains("turn right") || lower.contains("belok kanan") -> "->"
+            else -> "LURUS"
         }
     }
 
