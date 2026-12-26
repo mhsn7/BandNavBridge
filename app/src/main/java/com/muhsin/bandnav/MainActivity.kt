@@ -45,7 +45,7 @@ class MainActivity : AppCompatActivity() {
     private fun postTestNotification() {
         val notification = NotificationCompat.Builder(this, MapsNavListener.CHANNEL_ALERT)
             .setSmallIcon(android.R.drawable.ic_menu_directions)
-            .setContentTitle("↱ 150 m")
+            .setContentTitle("-> 150 m")
             .setContentText("Jl. Bantul (→ 4 min)")
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
