@@ -17,6 +17,8 @@ object NavParser {
 
     private var lastManeuver: String? = null
     private var lastDistanceMeters: Int = Int.MAX_VALUE
+    private var lastVibrateTimeMs: Long = 0L
+    private const val VIBRATE_COOLDOWN_MS = 10_000L // minimum 10 seconds between buzzes
 
     fun parse(extras: Bundle?): NavInfo? {
         if (extras == null) return null
@@ -57,10 +59,13 @@ object NavParser {
     }
 
     fun shouldVibrate(maneuver: String, distanceMeters: Int): Boolean {
+        val now = System.currentTimeMillis()
+        val cooldownPassed = (now - lastVibrateTimeMs) >= VIBRATE_COOLDOWN_MS
+
         val maneuverChanged = lastManeuver != maneuver
+        // Only buzz when crossing 100m before a turn (change 100 to whatever you prefer)
         val crossedThreshold = if (distanceMeters >= 0 && lastDistanceMeters != Int.MAX_VALUE) {
-            (lastDistanceMeters > 200 && distanceMeters <= 200) ||
-                (lastDistanceMeters > 50 && distanceMeters <= 50)
+            lastDistanceMeters > 100 && distanceMeters <= 100
         } else {
             false
         }
@@ -72,12 +77,17 @@ object NavParser {
             lastDistanceMeters = Int.MAX_VALUE
         }
 
-        return maneuverChanged || crossedThreshold
+        val shouldBuzz = (maneuverChanged || crossedThreshold) && cooldownPassed
+        if (shouldBuzz) {
+            lastVibrateTimeMs = now
+        }
+        return shouldBuzz
     }
 
     fun reset() {
         lastManeuver = null
         lastDistanceMeters = Int.MAX_VALUE
+        lastVibrateTimeMs = 0L
     }
 
     private fun parseManeuver(text: String): String {
